@@ -922,6 +922,14 @@ The build version comes from git tags via [MinVer](https://github.com/adamralph/
 
 A release is cut by tagging `main` (`git tag v0.2.0 && git push upstream v0.2.0`). Builds need the full git history to see tags (CI checks out with `fetch-depth: 0`). Where there is no `.git` directory, such as the Docker build context, pass the version explicitly: `dotnet publish -p:MinVerVersionOverride=0.2.0` or `docker build --build-arg VERSION=0.2.0`. `Telemetry:ServiceVersion` still overrides the reported value at runtime.
 
+### Releasing
+
+1. Make sure `main` is green and contains what you want to ship.
+2. Tag and push: `git tag v0.3.0 && git push origin v0.3.0`.
+3. The `Release` workflow (`.github/workflows/release.yml`) creates the GitHub release with auto-generated notes. Tags with a suffix such as `v1.0.0-rc.1` are marked as pre-releases.
+
+Release notes are built from merged PRs, grouped by label as configured in `.github/release.yml` (`breaking-change`, `enhancement`, `bug`, `documentation`, `tech-debt`/`dependencies`; anything else lands under "Other changes"). Label PRs before merging and keep PR titles readable, since the title is the release note. Use `ignore-for-release` to leave a PR out. While below 1.0, bump the minor version for features or breaking changes and the patch version for fixes only.
+
 ### Enabling OTLP Export
 
 Point to a collector (recommended) rather than vendors directly:
