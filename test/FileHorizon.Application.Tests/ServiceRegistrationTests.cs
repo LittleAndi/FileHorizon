@@ -86,6 +86,16 @@ public class ServiceRegistrationTests
     }
 
     [Fact]
+    public void All_content_readers_resolve_including_ftp()
+    {
+        using var sp = BuildServiceProvider();
+        var readers = sp.GetServices<IFileContentReader>().ToList();
+        Assert.Contains(readers, r => r is Infrastructure.Processing.FtpFileContentReader);
+        Assert.Contains(readers, r => r is Infrastructure.Processing.SftpFileContentReader);
+        Assert.NotNull(sp.GetRequiredService<IFtpClientFactory>());
+    }
+
+    [Fact]
     public void IdempotencyStore_Should_Be_InMemory_When_Nothing_Configured()
     {
         using var sp = BuildServiceProvider();

@@ -28,7 +28,8 @@ public sealed class FileProcessingOrchestrator(
     ILogger<FtpRemoteFileClient> ftpClientLogger,
     IFileContentPublisher publisher,
     IFileTypeDetector fileTypeDetector,
-    ILogger<FileProcessingOrchestrator> logger) : IFileProcessor
+    ILogger<FileProcessingOrchestrator> logger,
+    IFtpClientFactory? ftpClientFactory = null) : IFileProcessor
 {
     private readonly IFileRouter _router = router;
     private readonly IEnumerable<IFileContentReader> _readers = readers;
@@ -44,6 +45,7 @@ public sealed class FileProcessingOrchestrator(
     private readonly ILogger<FileProcessingOrchestrator> _logger = logger;
     private readonly IFileContentPublisher _publisher = publisher;
     private readonly IFileTypeDetector _fileTypeDetector = fileTypeDetector;
+    private readonly IFtpClientFactory? _ftpClientFactory = ftpClientFactory;
 
     public async Task<Result> ProcessAsync(FileEvent fileEvent, CancellationToken ct)
     {
@@ -429,6 +431,10 @@ public sealed class FileProcessingOrchestrator(
         {
             return _readers.FirstOrDefault(r => r is Infrastructure.Processing.SftpFileContentReader);
         }
+        if (string.Equals(protocol, "ftp", StringComparison.OrdinalIgnoreCase))
+        {
+            return _readers.FirstOrDefault(r => r is Infrastructure.Processing.FtpFileContentReader);
+        }
         return null;
     }
 
@@ -530,18 +536,18 @@ public sealed class FileProcessingOrchestrator(
         try
         {
             var password = await _secretResolver.ResolveSecretAsync(src.PasswordSecretRef, ct).ConfigureAwait(false);
-            var ftpClient = new Infrastructure.Remote.FtpRemoteFileClient(
-                logger: ftpClientLogger,
-                host: src.Host,
-                port: src.Port,
-                username: src.Username,
-                password: password,
-                passive: src.Passive,
-                allowInvalidCertificate: src.AllowInvalidCertificate
-            );
+            await using IRemoteFileClient ftpClient = _ftpClientFactory?.Create(src.Host, src.Port, src.Username, password, src.Passive, src.AllowInvalidCertificate)
+                ?? new Infrastructure.Remote.FtpRemoteFileClient(
+                    logger: ftpClientLogger,
+                    host: src.Host,
+                    port: src.Port,
+                    username: src.Username,
+                    password: password,
+                    passive: src.Passive,
+                    allowInvalidCertificate: src.AllowInvalidCertificate
+                );
             await ftpClient.ConnectAsync(ct).ConfigureAwait(false);
             await ftpClient.DeleteAsync(remotePath, ct).ConfigureAwait(false);
-            await ftpClient.DisposeAsync();
             _logger.LogDebug("Deleted remote FTP file {Path}", remotePath);
         }
         catch (Exception ex)

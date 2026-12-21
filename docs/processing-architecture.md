@@ -173,7 +173,7 @@ These remain in the roadmap and will be added once multi-destination routing is 
 | Step | Description                                                                              | Status      | Notes                                                                            |
 | ---- | ---------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------- |
 | 1    | Introduce contracts (`IFileContentReader`, `IFileSink`, `IFileRouter`, `IFileProcessor`) | Implemented | Interfaces present & used in DI                                                  |
-| 2    | First adapters (Local reader & sink, SFTP reader)                                        | Implemented | Local sink + local & SFTP readers registered                                     |
+| 2    | First adapters (Local reader & sink, SFTP reader)                                        | Implemented | Local sink + local, FTP & SFTP readers registered                                     |
 | 3    | Simple router (1:1 SourceName -> Destination)                                            | Implemented | `SimpleFileRouter` returns first matching plan                                   |
 | 4    | Orchestrator replaces legacy processor                                                   | Implemented | `FileProcessingOrchestrator` registered as sole `IFileProcessor`; legacy removed |
 | 5    | Idempotency (Redis / file-backed / in‑memory)                                            | Implemented | Identity key (path+size+mtime), indefinite retention, mark-after-success        |
@@ -216,7 +216,7 @@ These remain in the roadmap and will be added once multi-destination routing is 
 | Telemetry basic metrics                     | Yes          | `TelemetryInstrumentation`                    | Add router & sink failure metrics          |
 | Activity spans (orchestrate/read/write)     | Yes          | Orchestrator & Local sink                     | Introduce higher-level `file.process` span |
 | SFTP reader                                 | Yes          | `SftpFileContentReader`                       | Add SFTP sink implementation               |
-| FTP poller & deletion                       | In Progress  | `FtpPoller`, orchestrator deletion logic      | Add FTP reader & sink if needed            |
+| FTP poller, reader & deletion               | Yes          | `FtpPoller`, `FtpFileContentReader`, orchestrator deletion logic | Add FTP sink if needed |
 | Fan-out                                     | No           | N/A                                           | Implement multi-destination write loop     |
 | Retry policy (writes)                       | No           | N/A                                           | Introduce configurable retry/backoff       |
 | Archive / retention                         | No           | N/A                                           | Add post-write archive step                |

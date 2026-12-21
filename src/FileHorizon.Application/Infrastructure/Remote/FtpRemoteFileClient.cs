@@ -7,10 +7,10 @@ using Microsoft.Extensions.Logging;
 namespace FileHorizon.Application.Infrastructure.Remote;
 
 /// <summary>
-/// FTP implementation of <see cref="IRemoteFileClient"/> using FluentFTP.
+/// FTP implementation of <see cref="IFtpFileClient"/> using FluentFTP.
 /// Connection lifecycle: created per poll cycle (caller controls lifetime).
 /// </summary>
-public sealed class FtpRemoteFileClient(ILogger<FtpRemoteFileClient> logger, string host, int port, string? username, string? password, bool passive, bool allowInvalidCertificate = false) : IRemoteFileClient
+public sealed class FtpRemoteFileClient(ILogger<FtpRemoteFileClient> logger, string host, int port, string? username, string? password, bool passive, bool allowInvalidCertificate = false) : IFtpFileClient
 {
     private readonly ILogger<FtpRemoteFileClient> _logger = logger;
     private readonly string _host = host;
@@ -86,6 +86,13 @@ public sealed class FtpRemoteFileClient(ILogger<FtpRemoteFileClient> logger, str
         {
             return null; // treat missing
         }
+    }
+
+    public async Task<Stream> OpenReadAsync(string fullPath, CancellationToken ct)
+    {
+        if (_client is null) throw new InvalidOperationException("Client not connected");
+        // Binary transfer; the path is sent exactly as listed so names with spaces, '#', '?' or non-ASCII work.
+        return await _client.OpenRead(fullPath, FtpDataType.Binary, 0, true, ct).ConfigureAwait(false);
     }
 
     public async Task DeleteAsync(string fullPath, CancellationToken ct)

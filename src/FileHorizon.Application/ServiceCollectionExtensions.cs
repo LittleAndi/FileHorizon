@@ -24,6 +24,7 @@ public static class ServiceCollectionExtensions
         // Processing adapters (initial local-only)
         services.AddSingleton<Abstractions.IFileContentReader, Infrastructure.Processing.LocalFileContentReader>();
         services.AddSingleton<Abstractions.IFileContentReader, Infrastructure.Processing.SftpFileContentReader>();
+        services.AddSingleton<Abstractions.IFileContentReader, Infrastructure.Processing.FtpFileContentReader>();
         services.AddSingleton<Abstractions.IFileSink, Infrastructure.Processing.LocalFileSink>();
         services.AddSingleton<Abstractions.IFileSink, Infrastructure.Processing.AzureBlobFileSink>();
         // Blob client is inert until an AzureBlob destination is configured; connections are created lazily per destination.
@@ -38,6 +39,7 @@ public static class ServiceCollectionExtensions
 
         // Remote client factories
         services.AddSingleton<Abstractions.ISftpClientFactory, Infrastructure.Remote.SshNetSftpClientFactory>();
+        services.AddSingleton<Abstractions.IFtpClientFactory, Infrastructure.Remote.FtpClientFactory>();
 
         services.AddSingleton<Infrastructure.Polling.LocalDirectoryPoller>();
         services.AddSingleton<Abstractions.IFilePoller>(sp =>
