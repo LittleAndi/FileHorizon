@@ -91,8 +91,9 @@ public sealed class FtpRemoteFileClient(ILogger<FtpRemoteFileClient> logger, str
     public async Task<Stream> OpenReadAsync(string fullPath, CancellationToken ct)
     {
         if (_client is null) throw new InvalidOperationException("Client not connected");
+        // No existence probe (an extra round trip that some servers answer badly); a missing file is the server's 550 on RETR.
         // Binary transfer; the path is sent exactly as listed so names with spaces, '#', '?' or non-ASCII work.
-        return await _client.OpenRead(fullPath, FtpDataType.Binary, 0, true, ct).ConfigureAwait(false);
+        return await _client.OpenRead(fullPath, FtpDataType.Binary, 0, false, ct).ConfigureAwait(false);
     }
 
     public async Task DeleteAsync(string fullPath, CancellationToken ct)

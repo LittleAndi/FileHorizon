@@ -24,7 +24,10 @@ internal sealed class ClientBoundStream(Stream inner, IAsyncDisposable client) :
     public override void Write(byte[] buffer, int offset, int count) => _inner.Write(buffer, offset, count);
     protected override void Dispose(bool disposing)
     {
-        try { if (disposing) _inner.Dispose(); } finally { _client.DisposeAsync().AsTask().GetAwaiter().GetResult(); }
+        if (disposing)
+        {
+            try { _inner.Dispose(); } finally { _client.DisposeAsync().AsTask().GetAwaiter().GetResult(); }
+        }
         base.Dispose(disposing);
     }
     public override async ValueTask DisposeAsync()

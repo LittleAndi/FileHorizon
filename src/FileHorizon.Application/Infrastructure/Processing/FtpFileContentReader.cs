@@ -98,14 +98,25 @@ public sealed class FtpFileContentReader(
         var sources = _remoteOptions.CurrentValue.Ftp;
         if (!string.IsNullOrWhiteSpace(sourceName))
         {
-            return sources.FirstOrDefault(s => string.Equals(s.Name, sourceName, StringComparison.OrdinalIgnoreCase));
+            var named = sources.FirstOrDefault(s => string.Equals(s.Name, sourceName, StringComparison.OrdinalIgnoreCase));
+            if (named is not null) return named;
+            _logger.LogDebug("No FTP source named {SourceName}; matching by host, port and path instead", sourceName);
         }
         // Several sources can share a host; the one with the longest matching RemotePath is the most specific.
         return sources
             .Where(s => string.Equals(s.Host, host, StringComparison.OrdinalIgnoreCase) && s.Port == port)
-            .Where(s => remotePath.StartsWith(s.RemotePath, StringComparison.OrdinalIgnoreCase))
+            .Where(s => IsUnder(remotePath, s.RemotePath))
             .OrderByDescending(s => s.RemotePath.Length)
             .FirstOrDefault();
+    }
+
+    /// <summary>True when the path is the directory itself or inside it; "/in" does not cover "/inbox/a.txt".</summary>
+    private static bool IsUnder(string path, string? directory)
+    {
+        var dir = (directory ?? "/").TrimEnd('/');
+        return dir.Length == 0
+            || path.StartsWith(dir + "/", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(path, dir, StringComparison.OrdinalIgnoreCase);
     }
 
     private static bool TryValidate(FileReference file, out string host, out int port, out string path, out Error error)

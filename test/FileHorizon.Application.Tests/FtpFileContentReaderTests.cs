@@ -168,6 +168,30 @@ public sealed class FtpFileContentReaderTests
         Assert.True(factory.AllowInvalidCertificate);
     }
 
+    [Theory]
+    [InlineData("/inbox/a.bin")]
+    [InlineData("/incoming/a.bin")]
+    public async Task A_sibling_directory_does_not_match_a_source_by_string_prefix(string remotePath)
+    {
+        var options = new RemoteFileSourcesOptions { Ftp = [new FtpSourceOptions { Name = "up", Host = "h", Port = 21, RemotePath = "/in", Username = "ftpuser" }] };
+        var factory = new ScriptedFtpFactory(new ScriptedFtpClient([1]));
+        var open = await NewReader(factory, options).OpenReadAsync(new FileReference("ftp", null, null, "ftp://h:21" + remotePath, null), CancellationToken.None);
+        Assert.True(open.IsSuccess);
+        await open.Value!.DisposeAsync();
+        Assert.Null(factory.Username);
+    }
+
+    [Fact]
+    public async Task An_unknown_source_name_falls_back_to_host_port_and_path()
+    {
+        var options = new RemoteFileSourcesOptions { Ftp = [new FtpSourceOptions { Name = "up", Host = "h", Port = 21, RemotePath = "/in", Username = "ftpuser" }] };
+        var factory = new ScriptedFtpFactory(new ScriptedFtpClient([1]));
+        var open = await NewReader(factory, options).OpenReadAsync(new FileReference("ftp", null, null, "ftp://h:21/in/a.bin", "renamed"), CancellationToken.None);
+        Assert.True(open.IsSuccess);
+        await open.Value!.DisposeAsync();
+        Assert.Equal("ftpuser", factory.Username);
+    }
+
     [Fact]
     public async Task Falls_back_to_anonymous_when_no_source_matches()
     {
