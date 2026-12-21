@@ -1,10 +1,10 @@
 # FileHorizon
 
-Architecture, layout, naming and coding conventions live in [.github/copilot-instructions.md](.github/copilot-instructions.md). Follow them. Where it says .NET 8, the repo now targets .NET 10.
+Architecture, layout, naming and coding conventions live in [docs/conventions.md](docs/conventions.md). Follow them.
 
 ## Commits and PRs
 
-- Conventional commits (`feat`, `fix`, `chore`, ...), as described in section 15 of the file above. Mark breaking changes with `!` or a `BREAKING CHANGE:` footer.
+- Conventional commits (`feat`, `fix`, `chore`, ...), as described in section 15 of docs/conventions.md. Mark breaking changes with `!` or a `BREAKING CHANGE:` footer.
 - The PR title becomes the release note line, so write it for a reader of the changelog: say what changed for users, not how. Squash merges keep the PR title.
 - Label every PR before merge. Release notes are grouped by label (`.github/release.yml`):
   - `breaking-change`: config keys, option names, destination or source behavior, or CLI flags changed incompatibly.

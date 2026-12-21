@@ -1,12 +1,12 @@
-# Copilot Instructions for FileHorizon (.NET 8)
+# FileHorizon Conventions (.NET 10)
 
-These instructions define the desired architecture, layout, conventions, and guard‑rails for AI assisted code generation in this repository. All generated code should conform unless the user explicitly overrides a rule.
+These instructions define the desired architecture, layout, conventions, and guard‑rails for AI-assisted code generation in this repository. All generated code should conform unless the user explicitly overrides a rule.
 
 ---
 
 ## 1. Solution Overview
 
-We are building a modular, layered .NET 8 application. For now there are only TWO top-level runtime projects:
+We are building a modular, layered .NET 10 application. For now there are only TWO top-level runtime projects:
 
 1. Host project (startup / composition root)
 2. Application project (contains all functional layers: Core, Common, Infrastructure, Models, etc.)
@@ -98,7 +98,7 @@ Also when adding package references, use dotnet add package.
 
 ## 6. Coding Standards
 
-- Target: .NET 8, enable nullable reference types and implicit usings.
+- Target: .NET 10, enable nullable reference types and implicit usings.
 - Prefer `record` / `record struct` for pure data models; `class` for behavior-rich or mutable aggregates.
 - Use `sealed` unless a type is explicitly designed for inheritance.
 - Favor constructor injection; avoid service locators / static singletons.
@@ -173,9 +173,9 @@ Suggested libraries: xUnit + FluentAssertions + NSubstitute (or Moq) + Bogus (fo
 
 ## 13. AI Generation Guard-Rails
 
-When asking Copilot / AI to create code:
+When asking an AI assistant to create code:
 
-1. Always target .NET 8 features (e.g., primary constructors, file-scoped namespaces, required members where apt).
+1. Always target current .NET features (e.g., primary constructors, file-scoped namespaces, required members where apt).
 2. Enforce dependency rules (see section 4). Never let Infrastructure call upward into Core/Features.
 3. For new features: create a folder under `Features/FeatureName/` with:
    - Request (Command/Query) record
@@ -384,4 +384,4 @@ Update this file whenever architectural decisions evolve. Keep it the single sou
 
 ---
 
-End of Copilot Instructions.
+End of conventions.
