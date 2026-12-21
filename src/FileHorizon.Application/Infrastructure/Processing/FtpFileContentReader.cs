@@ -1,6 +1,7 @@
 using FileHorizon.Application.Abstractions;
 using FileHorizon.Application.Common;
 using FileHorizon.Application.Configuration;
+using FileHorizon.Application.Infrastructure.Remote;
 using FileHorizon.Application.Models;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -83,40 +84,14 @@ public sealed class FtpFileContentReader(
 
     private async Task<IFtpFileClient> CreateClientAsync(FileReference file, string host, int port, string remotePath, CancellationToken ct)
     {
-        var source = FindSource(file.SourceName, host, port, remotePath);
+        var source = FtpSourceMatcher.Find(_remoteOptions.CurrentValue.Ftp, file.SourceName, host, port, remotePath);
         if (source is null)
         {
-            _logger.LogDebug("No FTP source matched for {Host}:{Port}{Path}; using anonymous", host, port, remotePath);
+            _logger.LogWarning("No configured FTP source matches {Host}:{Port}{Path}; connecting anonymously", host, port, remotePath);
             return _factory.Create(host, port, null, null, passive: true, allowInvalidCertificate: false);
         }
         var password = await _secretResolver.ResolveSecretAsync(source.PasswordSecretRef, ct).ConfigureAwait(false);
         return _factory.Create(source.Host, source.Port, source.Username, password, source.Passive, source.AllowInvalidCertificate);
-    }
-
-    private FtpSourceOptions? FindSource(string? sourceName, string host, int port, string remotePath)
-    {
-        var sources = _remoteOptions.CurrentValue.Ftp;
-        if (!string.IsNullOrWhiteSpace(sourceName))
-        {
-            var named = sources.FirstOrDefault(s => string.Equals(s.Name, sourceName, StringComparison.OrdinalIgnoreCase));
-            if (named is not null) return named;
-            _logger.LogDebug("No FTP source named {SourceName}; matching by host, port and path instead", sourceName);
-        }
-        // Several sources can share a host; the one with the longest matching RemotePath is the most specific.
-        return sources
-            .Where(s => string.Equals(s.Host, host, StringComparison.OrdinalIgnoreCase) && s.Port == port)
-            .Where(s => IsUnder(remotePath, s.RemotePath))
-            .OrderByDescending(s => s.RemotePath.Length)
-            .FirstOrDefault();
-    }
-
-    /// <summary>True when the path is the directory itself or inside it; "/in" does not cover "/inbox/a.txt".</summary>
-    private static bool IsUnder(string path, string? directory)
-    {
-        var dir = (directory ?? "/").TrimEnd('/');
-        return dir.Length == 0
-            || path.StartsWith(dir + "/", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(path, dir, StringComparison.OrdinalIgnoreCase);
     }
 
     private static bool TryValidate(FileReference file, out string host, out int port, out string path, out Error error)

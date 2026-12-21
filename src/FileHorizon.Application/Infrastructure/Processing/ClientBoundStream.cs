@@ -22,9 +22,12 @@ internal sealed class ClientBoundStream(Stream inner, IAsyncDisposable client) :
     public override long Seek(long offset, SeekOrigin origin) => _inner.Seek(offset, origin);
     public override void SetLength(long value) => _inner.SetLength(value);
     public override void Write(byte[] buffer, int offset, int count) => _inner.Write(buffer, offset, count);
+    private int _disposed;
+
     protected override void Dispose(bool disposing)
     {
-        if (disposing)
+        // The orchestrator disposes the stream more than once; the connection must close exactly once.
+        if (disposing && Interlocked.Exchange(ref _disposed, 1) == 0)
         {
             try { _inner.Dispose(); } finally { _client.DisposeAsync().AsTask().GetAwaiter().GetResult(); }
         }
@@ -32,7 +35,10 @@ internal sealed class ClientBoundStream(Stream inner, IAsyncDisposable client) :
     }
     public override async ValueTask DisposeAsync()
     {
-        try { await _inner.DisposeAsync().ConfigureAwait(false); } finally { await _client.DisposeAsync().ConfigureAwait(false); }
-        await base.DisposeAsync().ConfigureAwait(false);
+        if (Interlocked.Exchange(ref _disposed, 1) == 0)
+        {
+            try { await _inner.DisposeAsync().ConfigureAwait(false); } finally { await _client.DisposeAsync().ConfigureAwait(false); }
+        }
+        GC.SuppressFinalize(this);
     }
 }

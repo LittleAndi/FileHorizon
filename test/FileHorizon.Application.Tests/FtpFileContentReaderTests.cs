@@ -121,6 +121,32 @@ public sealed class FtpFileContentReaderTests
     }
 
     [Fact]
+    public async Task Disposing_the_stream_repeatedly_closes_the_connection_once()
+    {
+        var client = new ScriptedFtpClient([1, 2]);
+        var open = await NewReader(new ScriptedFtpFactory(client)).OpenReadAsync(new FileReference("ftp", null, null, "ftp://h:21/in/a.bin", null), CancellationToken.None);
+        var stream = open.Value!;
+
+        await stream.DisposeAsync();
+        await stream.DisposeAsync();
+        stream.Dispose();
+
+        Assert.Single(client.Events, "client-disposed");
+    }
+
+    [Fact]
+    public async Task A_source_name_that_points_at_another_host_is_not_used()
+    {
+        var options = new RemoteFileSourcesOptions { Ftp = [new FtpSourceOptions { Name = "up", Host = "other", Port = 21, RemotePath = "/in", Username = "ftpuser" }] };
+        var factory = new ScriptedFtpFactory(new ScriptedFtpClient([1]));
+        var open = await NewReader(factory, options).OpenReadAsync(new FileReference("ftp", null, null, "ftp://h:21/in/a.bin", "up"), CancellationToken.None);
+        Assert.True(open.IsSuccess);
+        await open.Value!.DisposeAsync();
+        Assert.Equal("h", factory.Host);
+        Assert.Null(factory.Username);
+    }
+
+    [Fact]
     public async Task GetAttributes_closes_the_connection()
     {
         var client = new ScriptedFtpClient([1, 2]);

@@ -531,7 +531,7 @@ public sealed class FileProcessingOrchestrator(
 
     private async Task DeleteFtpAsync(string host, int port, string remotePath, CancellationToken ct)
     {
-        var src = _remoteSources.CurrentValue.Ftp.FirstOrDefault(s => s.Host.Equals(host, StringComparison.OrdinalIgnoreCase) && s.Port == port && remotePath.StartsWith(s.RemotePath, StringComparison.OrdinalIgnoreCase));
+        var src = Infrastructure.Remote.FtpSourceMatcher.Find(_remoteSources.CurrentValue.Ftp, null, host, port, remotePath);
         if (src is null) return;
         try
         {
