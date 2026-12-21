@@ -235,7 +235,7 @@ The orchestrated processor is enabled by default. It uses a modular orchestrator
 
 Key pieces:
 
-- Readers: `local`, `sftp` (FTP reader pending). The orchestrator selects by `FileReference.Protocol`.
+- Readers: `local`, `ftp`, `sftp`. The orchestrator selects by `FileReference.Protocol`.
 - Router: Matches by protocol and path into a single destination (current implementation is 1:1).
 - Sinks: Currently local filesystem sink; remote sinks can be added later.
 - Idempotency: Prevents duplicate transfers across restarts. Files are tracked by identity (`SourcePath|SizeBytes|LastModifiedUtc`, prefixed `fh:idemp:v2:`), so a modified file counts as a new version and is transferred again. The marker is written only after a successful transfer (a failed or crashed transfer is retried, never permanently suppressed). Store selection: Redis (if `Redis:Enabled`) → file-backed JSONL (if `Idempotency:DataDirectory` is set) → in-memory (non-durable).

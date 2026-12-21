@@ -100,6 +100,7 @@ Status: Implemented (Dockerfile + docker-compose present)
 | Orchestrator          | `FileProcessingOrchestrator` replaces legacy local processor.                       |
 | Local Sink            | Filesystem write with basic overwrite + rename pattern support.                     |
 | SFTP Reader           | SFTP source reading supported (no SFTP sink yet).                                   |
+| FTP Reader            | FTP/FTPS source reading supported (`FtpFileContentReader`; no FTP sink).            |
 | Redis Queue           | Pluggable Redis Streams queue with fallback to in-memory.                           |
 | Idempotency (Phase 2) | Identity-keyed (path+size+mtime), mark-after-success; Redis/file-backed/in-memory.  |
 | Metrics (Baseline)    | Processing, queue, polling, bytes copied counters + basic histograms.               |

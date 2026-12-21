@@ -4,13 +4,12 @@ using Xunit;
 namespace FileHorizon.Application.Tests;
 
 /// <summary>
-/// Placeholder tests for future remote delete-after-transfer behavior.
-/// Current implementation wires deletion inside FileProcessingOrchestrator which depends on multiple services.
-/// A focused integration test harness will be added later.
+/// Defaults for remote delete-after-transfer. The FTP delete path is exercised end to end in
+/// <see cref="FileProcessingOrchestratorFtpTests"/>.
 /// </summary>
 public class RemoteDeletionTests
 {
-    [Fact(Skip = "Orchestrator integration test pending - requires building a minimal DI container")]
+    [Fact]
     public void DeleteAfterTransfer_flag_present_on_options_defaults_false()
     {
         var ftp = new FtpSourceOptions();
